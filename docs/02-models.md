@@ -1,0 +1,49 @@
+# Models
+
+## Stepping stone: a 0.8B decision model
+
+nanoDecide targets a ~0.8B text-only distilled Clef, such as mini-clef or the text path of clef-vision-0.8b. Smaller models are only for debugging. The figures below are my estimates
+
+- **About 0.6B weights do matmul work.** The token embedding is only a lookup, and the language-model head is not used because the joint schema head replaces it
+- **About 1.2 GFLOP per token**, so roughly 0.6 TFLOP for a 512-token prompt
+- **0.6-0.8 GB of weights at 8 bits**, half that at 4 bits. This is too big for on-chip RAM, so weights live in on-board DDR3 or stream in from the host
+- **The dataflow:** hold the activations of the whole prompt on-chip and stream each weight past them exactly once per forward pass. This is the prefill thesis made physical
+- **Units needed:** the matmul array, the vector unit, a chunked-scan unit for the Gated DeltaNet layers, and softmax attention for the full-attention layers. The schema head runs on the host at first
+
+| Board | Role | Where weights live | Rough time per 512-token prompt |
+| --- | --- | --- | --- |
+| Kintex-7 325T, 2 GB DDR3 | Main board | On-board DDR3 | About 1-3 s |
+| Colorlight i9+ (Artix-7 50T) | Week-one learning board and streaming demo | Host, over gigabit Ethernet | About 15 s |
+
+The times assume every DSP is busy every cycle, so real runs will be slower. The workflow follows nanochat: tiny configurations of the same architecture for bit-exact debugging in seconds, and the full 0.8B model as the flagship run on the same hardware and compiler
+
+## End goal: Decider Flash v1.3 (4B)
+
+The target is [pplx-decider-flash-v1.3](https://systemonemodels.org/models/pplx-decider/), released by Perplexity on 12 November 2026 under Apache 2.0. It is built on Qwen3.5-4B (4.5B parameters per Hugging Face, including the vision encoder) and distilled from the 27B Decider v1.3. Two things make it hardware-friendly:
+
+- **The head is a single linear readout.** It reads the hidden state at one marker token and maps it to the requested probabilities, so it is one small matrix-vector product, easy to put on-chip
+- **4-bit works.** A community MLX 4-bit conversion already exists, with accuracy checks against the original
+
+Scope it to text-only decisions first. Leave out the vision encoder and the new Locate span-extraction mode until later
+
+### Can it run on an FPGA? Yes
+
+My estimates, not measurements: roughly 3.5B weights do matmul work, so about 7 GFLOP per token, or about 3.6 TFLOP for a 512-token prompt. Weights are about 2-2.3 GB at 4 bits and 4-4.5 GB at 8 bits, so the board needs at least 4 GB of DRAM to be comfortable
+
+| FPGA | DSP slices (approx.) | Toolchain | Rough time per 512-token prompt |
+| --- | --- | --- | --- |
+| Kintex-7 325T | 840 | openXC7, built from source, free | About 5-9 s |
+| Kintex-7 480T | 1,920 | openXC7, built from source, free | About 2-4 s |
+| Virtex UltraScale+ VU9P | 6,840 | Vivado, paid tier | About 0.3 s |
+| Virtex UltraScale+ VU13P | 12,288 | Vivado, paid tier | About 0.15 s |
+
+The times assume every DSP is busy every cycle. The Virtex UltraScale+ parts often turn up cheaply second-hand in China as retired crypto-mining or accelerator boards. They need the paid Vivado tier (about $1,200-1,800 a year), there is no mature open flow for them yet, and Vivado runs only on x86 Linux and Windows. The largest Kintex-7 boards are the biggest you can drive with a fully open toolchain. openXC7 supports the Kintex-7 when you build it from source. Its binary packages do not include the Kintex-7 yet
+
+### Your own chip
+
+The prefill thesis is what makes a home-made chip viable. Required weight bandwidth is compute divided by about twice the prompt length, so a slow chip needs very little: a 50 GOPS chip running 512-token prompts needs only about 50 MB/s of 8-bit weights. The chip does not need its own DRAM controller
+
+- **Architecture:** your chip is a compute tile (systolic array, vector unit, scan unit, on-chip SRAM) on your carrier board. An FPGA beside it holds the DDR, streams weights over a simple parallel bus, and runs the gigabit Ethernet host link. This is how Google's first TPU worked: a host-attached accelerator
+- **Process:** GF180MCU through wafer.space, about $3,000-8,000 for 1,000 dies, with the fully open OpenROAD flow. At 180 nm, expect roughly a 16×16 to 32×32 MXINT8 array at around 100 MHz (my rough estimate). That is about 50-200 GOPS, or roughly 20-70 s per 512-token prompt for the 4B model. Slow, but a real decision from your own silicon
+- **Practice first:** a Tiny Tapeout tile to learn the flow, then the GF180 run
+- **Beyond a side project:** advanced nodes through TSMC shuttle brokers cost far more and need commercial EDA tools, so they are out of scope
