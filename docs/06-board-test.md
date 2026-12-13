@@ -20,7 +20,7 @@ The setup guides list each step, each use of `sudo` and each change outside the 
 
 ### Check before you leave
 
-- [ ] `yosys -V`, `nextpnr-xilinx --version` and `openFPGALoader --help` run on the Mac
+- [ ] `yosys -V`, `nextpnr-xilinx --version` and `openFPGALoader --list-cables` (shows `ft2232` and `cmsisdap`) run on the Mac
 - [ ] The smoke test passes on the server
 - [ ] A Kintex-7 325T bitstream builds on the server
 - [ ] The laptop is charged, and you have the USB-C hub and the Ethernet adapter
@@ -33,10 +33,10 @@ Buy the FT2232H programmer and the cables first
 
 ### Expected values
 
-| Board | Chip marking | `openFPGALoader --detect` model | JTAG IDCODE (from memory) |
-| --- | --- | --- | --- |
-| Kintex-7 325T | XC7K325T | xc7k325t | 0x3651093 |
-| Colorlight i9+ | XC7A50T | xc7a50t | 0x362c093 |
+| Board | Chip marking | Programmer | Command | Model it must print | JTAG IDCODE (from memory) |
+| --- | --- | --- | --- | --- | --- |
+| Kintex-7 325T | XC7K325T | FT2232H on the JTAG header | `openFPGALoader -c ft2232 --detect` | xc7k325t | 0x3651093 |
+| Colorlight i9+ | XC7A50T | USB-C on the extension board (DAPLink) | `openFPGALoader -c cmsisdap --detect` | xc7a50t | 0x362c093 |
 
 The IDCODE values are from memory. The first hex digit is the silicon revision and can differ. The model name that `openFPGALoader` prints is the quicker check
 
@@ -44,13 +44,9 @@ The IDCODE values are from memory. The first hex digit is the silicon revision a
 
 1. **Look at the board.** Read the chip marking. Count the DDR3 chips and read their part numbers: 2 GB on a 64-bit bus is usually four 4 Gb (512 MB) chips. Find the Ethernet jack, the JTAG header and the I/O headers
 2. **Power it on.** Use the supply of the seller. Check with the multimeter that its voltage matches the label on the board. The power LED lights. If the FPGA gets too hot to touch within a minute, do not buy the board
-3. **Read the JTAG ID.** Connect the FT2232H to the JTAG header (TCK, TMS, TDI, TDO, GND) and run:
+3. **Read the JTAG ID** with the command from the table. Add `-f` to also see the flash chip. openFPGALoader has no default cable for `colorlight-i9+`, so always pass `-c cmsisdap`
 
-   ```bash
-   openFPGALoader -c ft2232 --detect
-   ```
-
-   The model and the IDCODE must match the table above
+   For the Kintex-7, first measure the VREF pin of the JTAG header to GND. It must be 3.3 V for a plain FT2232H. If it is 1.8 V or 2.5 V, ask the seller for their JTAG cable. Then connect channel A: AD0 to TCK, AD1 to TDI, AD2 to TDO, AD3 to TMS, and GND to GND. Plug the FT2232H into the Mac alone first and run `openFPGALoader --scan-usb` to see it
 4. **Run the factory demo.** Many boards ship with a demo in flash: LEDs blink, and the Ethernet link LED lights when you connect a cable to the Mac. Ask the seller to run their test program, and their DDR3 test if they have one
 5. **Get the documents.** Ask for the schematic and the pin constraint file (XDC). Without them you cannot map the pins, and that blocks the Day 1 blink
 6. **Decide.** Buy only if all the checks below pass
@@ -60,6 +56,7 @@ The IDCODE values are from memory. The first hex digit is the silicon revision a
 - [ ] The chip marking matches the table
 - [ ] The DDR3 chips add up to the expected size (Kintex-7: 2 GB)
 - [ ] The power LED lights, and the chip does not overheat
+- [ ] Kintex-7: the JTAG header is at 3.3 V
 - [ ] `openFPGALoader --detect` prints the expected model
 - [ ] The factory demo runs, and the Ethernet link LED lights
 - [ ] The seller sends the schematic and the pin constraint file
@@ -69,7 +66,7 @@ The IDCODE values are from memory. The first hex digit is the silicon revision a
 ## First evening (hotel)
 
 1. **Blink an LED on each board**, with the pins from the constraint file of the seller
-   - i9+, on the Mac: the openXC7 flow from the [distribution README](https://github.com/openXC7/distribution), with the part from the chip marking
+   - i9+, on the Mac: the openXC7 flow from the [distribution README](https://github.com/openXC7/distribution) for the part xc7a50tfgg484 with the speed grade from the chip marking, then `openFPGALoader -c cmsisdap top.bit`
    - Kintex-7: build on the server, copy the bitstream to the Mac, and program it
 2. **Test the server.** Check that SSH works from the hotel network, and time one Kintex-7 build
 3. **If a board fails**, go back to the stall the next day with the receipt
@@ -93,4 +90,5 @@ The board test is step zero of the three-layer demo in [Architecture](03-archite
 
 - The repo holds docs only. The first code tasks are the NumPy MXINT8 golden reference in `sim.py`, then one processing element in `rtl/` with cocotb tests
 - The toolchain is in `tools/`, which git ignores. See [Linux setup](../guides/linux-setup.md), with its notes for the Claude Code sandbox
+- The Mac programs the Kintex-7 with `openFPGALoader -c ft2232` and the Colorlight i9+ with `openFPGALoader -c cmsisdap`
 - Each test result goes back into the docs as a measured number, per the "Measure it" rule in [Overview](01-overview.md)
