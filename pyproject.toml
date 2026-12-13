@@ -1,0 +1,14 @@
+[project]
+name = "nanodecide"
+version = "0.1.0"
+description = "The smallest complete accelerator for a decision model, from a PyTorch file to a circuit board"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "cocotb>=2.1.0",
+    "pytest>=9.2.0",
+]

@@ -6,59 +6,17 @@ This file tells you how to set up the toolchain, how to test each board at the s
 
 | Board | Chip | Role in nanoDecide | Toolchain |
 | --- | --- | --- | --- |
-| Kintex-7 325T core board, 2 GB DDR3 | XC7K325T | Main board. It runs the full model, it is the accelerator layer of the demo, and it drives the exhibit modules | openXC7, built from source on a Linux server |
+| Kintex-7 325T core board, 2 GB DDR3 | XC7K325T | Main board. It runs the full model, it is the accelerator layer of the demo, and it drives the exhibit modules | openXC7: source build on the Linux server, or the binary package on Linux or the Mac |
 | Colorlight i9+ | XC7A50T (Artix-7) | Week-one learning board. It runs the tiny debug model on Day 5 and the streaming demo, with weights sent from the host over Ethernet | openXC7 binary package |
 
 ## Toolchain setup (before the flight)
 
 GitHub downloads can be slow in China, so install everything before you leave
 
-### MacBook (Apple Silicon)
+The setup guides list each step, each use of `sudo` and each change outside the project:
 
-The Mac programs every board over USB, runs simulation, and builds the Artix-7 designs
-
-1. From the [latest openXC7 release](https://github.com/openXC7/distribution/releases/latest), download `openxc7-toolchain-darwin-arm64-<date>.tgz` and `SHA256SUMS`. This package covers Artix-7, Spartan-7 and Zynq-7000, not Kintex-7
-2. The release text names the oss-cad-suite release it needs. Download that `oss-cad-suite-darwin-arm64-<date>.tgz` from the [oss-cad-suite releases](https://github.com/YosysHQ/oss-cad-suite-build/releases)
-3. Install both:
-
-   ```bash
-   mkdir -p ~/fpga
-   shasum -a 256 -c --ignore-missing SHA256SUMS
-   xattr -d com.apple.quarantine openxc7-toolchain-darwin-arm64-*.tgz oss-cad-suite-darwin-arm64-*.tgz
-   mkdir ~/fpga/openxc7
-   tar xzf openxc7-toolchain-darwin-arm64-*.tgz -C ~/fpga/openxc7
-   tar xzf oss-cad-suite-darwin-arm64-*.tgz -C ~/fpga
-   echo 'export PATH="$HOME/fpga/openxc7/bin:$HOME/fpga/oss-cad-suite/bin:$PATH"' >> ~/.zshrc
-   source ~/.zshrc
-   ```
-
-4. Python and simulation: install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run `uv add --dev cocotb pytest` in the project. Verilator comes with oss-cad-suite
-5. [LiteX](https://github.com/enjoy-digital/litex), for LiteEth on Day 3 and LiteDRAM on Day 6
-6. Logic analyzer software: [Sipeed SLogic](https://github.com/sipeed/SLogic/releases/latest). It includes PulseView with a native Apple Silicon build. The official sigrok builds for macOS are x86 only
-7. [KiCad for macOS](https://www.kicad.org/download/macos/), for Day 7
-
-### Linux server (Debian or Ubuntu)
-
-The server builds the Kintex-7 bitstreams. The Kintex-7 device database needs a lot of memory, so use a server with at least 16 GB of RAM (my estimate)
-
-```bash
-git clone https://github.com/openXC7/toolchain-installer.git
-cd toolchain-installer
-./toolchain-sources-builder.sh all
-source /opt/openxc7/export.sh
-bash tests/smoke-toolchain.sh
-```
-
-The smoke test builds an Artix-7 blinky. Then build a Kintex-7 project from [openXC7 demo-projects](https://github.com/openXC7/demo-projects), such as the LiteX DDR project for the QMTech Kintex-7. A bitstream build needs no board, so you can prove the 325T flow before the trip
-
-To program the Kintex-7, copy the bitstream to the Mac:
-
-```bash
-scp server:~/nanodecide/build/top.bit .
-openFPGALoader -c ft2232 top.bit
-```
-
-The same source builder also runs on macOS with Homebrew. Use it as an offline backup if SSH to the server is slow from China
+- [Linux setup](../guides/linux-setup.md): the server builds the Kintex-7 bitstreams from a source build of openXC7, runs simulation, and programs the boards over USB
+- [macOS setup](../guides/macos-setup.md): the Mac runs simulation, programs the boards, and places and routes Artix-7 and Kintex-7 designs with the openXC7 binary package
 
 ### Check before you leave
 
@@ -134,5 +92,5 @@ The board test is step zero of the three-layer demo in [Architecture](03-archite
 ## Notes for Claude Code
 
 - The repo holds docs only. The first code tasks are the NumPy MXINT8 golden reference in `sim.py`, then one processing element in `rtl/` with cocotb tests
-- The Kintex-7 builds run on a Linux server with openXC7 built from source. The Mac programs the boards with `openFPGALoader`
+- The toolchain is in `tools/`, which git ignores. See [Linux setup](../guides/linux-setup.md), with its notes for the Claude Code sandbox
 - Each test result goes back into the docs as a measured number, per the "Measure it" rule in [Overview](01-overview.md)

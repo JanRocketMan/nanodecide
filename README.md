@@ -13,9 +13,16 @@ The smallest complete accelerator for a decision model, from a PyTorch file to a
 7. [Decision models vs diffusion transformers](docs/07-diffusion.md)
 8. [Related projects](docs/08-related.md)
 
+## Guides
+
+- [Linux setup](guides/linux-setup.md): the FPGA toolchain on a Debian or Ubuntu machine, tested
+- [macOS setup](guides/macos-setup.md): the FPGA toolchain on a Mac with Apple Silicon
+
+Each guide lists every use of `sudo` and every change outside the project folder. The tools go into `tools/`, which git ignores
+
 ## Context for Claude Code
 
-Start with [docs/06-board-test.md](docs/06-board-test.md). It lists the boards, the toolchain setup on macOS and Linux, the test for each board, and how each test links to the rest of the plan. Give it to Claude Code first, then add the doc for the task at hand
+Start with [docs/06-board-test.md](docs/06-board-test.md). It lists the boards, the test for each board, and how each test links to the rest of the plan. Give it to Claude Code first, then add the doc or the guide for the task at hand
 
 The repo holds only docs so far. The code parts in [docs/03-architecture.md](docs/03-architecture.md) do not exist yet
 
