@@ -12,3 +12,7 @@ dev = [
     "cocotb>=2.1.0",
     "pytest>=9.2.0",
 ]
+
+[tool.pytest.ini_options]
+# tools/ holds the toolchains, and their bundled Python test files are not ours
+norecursedirs = [".*", "tools"]

@@ -141,7 +141,7 @@ export PATH="$PATH:$PWD/tools/oss-cad-suite/bin"
 - `export.sh` puts openXC7 first on `PATH`, so `make` uses the yosys that the installer built
 - Put oss-cad-suite last on `PATH`, after the project `.venv`. Do not `source` its `environment` script: then its own Python replaces the project Python, and cocotb fails with `Unexpected sys.executable value`
 
-Run the tests with `uv run pytest`
+Run the tests with `uv run pytest`. The repo has no tests yet, so it prints `no tests ran`
 
 ## 7. USB access for the programmer (sudo)
 

@@ -97,8 +97,10 @@ nextpnr-xilinx --version
 yosys -V
 openFPGALoader --help
 verilator --version
-uv run pytest
+uv run cocotb-config --version
 ```
+
+The repo has no tests yet, so `uv run pytest` prints `no tests ran`
 
 ## 5. Program a board
 
