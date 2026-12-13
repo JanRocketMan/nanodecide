@@ -10,3 +10,6 @@ __pycache__/
 
 # Toolchains and their sources, built on this machine
 /tools/
+
+# Output of guides/macos-check.sh
+/mac-check.log

@@ -33,11 +33,12 @@ My estimates, not measurements: roughly 3.5B weights do matmul work, so about 7 
 | FPGA | DSP slices (approx.) | Toolchain | Rough time per 512-token prompt |
 | --- | --- | --- | --- |
 | Kintex-7 325T | 840 | openXC7, built from source, free | About 5-9 s |
+| Kintex-7 420T | 1,680 | openXC7, built from source, free | About 2.5-4.5 s |
 | Kintex-7 480T | 1,920 | openXC7, built from source, free | About 2-4 s |
 | Virtex UltraScale+ VU9P | 6,840 | Vivado, paid tier | About 0.3 s |
 | Virtex UltraScale+ VU13P | 12,288 | Vivado, paid tier | About 0.15 s |
 
-The times assume every DSP is busy every cycle. The Virtex UltraScale+ parts often turn up cheaply second-hand in China as retired crypto-mining or accelerator boards. They need the paid Vivado tier (about $1,200-1,800 a year), there is no mature open flow for them yet, and Vivado runs only on x86 Linux and Windows. The largest Kintex-7 boards are the biggest you can drive with a fully open toolchain. openXC7 supports the Kintex-7 when you build it from source. Its binary packages do not include the Kintex-7 yet
+The times assume every DSP is busy every cycle. The Virtex UltraScale+ parts often turn up cheaply second-hand in China as retired crypto-mining or accelerator boards. They need the paid Vivado tier (about $1,200-1,800 a year), there is no mature open flow for them yet, and Vivado runs only on x86 Linux and Windows. The largest Kintex-7 boards are the biggest you can drive with a fully open toolchain. The openXC7 source build supports the Kintex-7 325T, 420T and 480T. Its binary package (release 2026-11-27) supports only the 325T
 
 ### Your own chip
 

@@ -13,7 +13,7 @@ All the tools go into `tools/` in the project. Git ignores this folder
 | `tools/openxc7` | The openXC7 binary package: nextpnr-xilinx, `fasm2frames`, `xc7frames2bit` and the device databases for Artix-7, Kintex-7, Spartan-7 and Zynq-7000 |
 | `tools/oss-cad-suite` | yosys, Verilator, Icarus Verilog and `openFPGALoader` |
 
-The openXC7 binary package for the Mac supports the Kintex-7 325T (`ffg676` and `ffg900`) since release 2026-11-27. It has no `fpga-as`, and the openXC7 demo Makefiles use `fpga-as`. To build them as on Linux, do the [optional source build](#7-optional-build-openxc7-from-source)
+The openXC7 binary package for the Mac supports the Kintex-7 325T (`ffg676` and `ffg900`) since release 2026-11-27. It does not support the 420T or the 480T: build those on the Linux server. It has no `fpga-as`, and the openXC7 demo Makefiles use `fpga-as`. To build them as on Linux, do the [optional source build](#7-optional-build-openxc7-from-source)
 
 ## Security review: what the setup changes outside the project
 
@@ -90,15 +90,26 @@ export PATH="$PATH:$PWD/tools/openxc7/bin:$PWD/tools/oss-cad-suite/bin"
 
 Put both folders last on `PATH`, after the project `.venv`. Both packages have their own Python. If one of them comes first, it replaces the project Python, and cocotb fails with `Unexpected sys.executable value`. For the same reason, do not `source` the oss-cad-suite `environment` script
 
-Check the tools:
+Check the tools. From the project folder:
 
 ```bash
-nextpnr-xilinx --version
-yosys -V
-openFPGALoader --help
-verilator --version
-uv run cocotb-config --version
+bash guides/macos-check.sh
 ```
+
+The script checks the tools, the cables `ft2232` and `cmsisdap`, and the chip IDs. Then it builds a bitstream for the Colorlight i9+ (`xc7a50tfgg484-1`) and for the Kintex-7 325T (`xc7k325tffg676-1`), with test pins. Do not program these bitstreams. The last line must be `Result: 0 failed`. The script writes `mac-check.log` in the project folder
+
+To build by hand, use the flow of the [openXC7 distribution README](https://github.com/openXC7/distribution). For the Kintex-7 325T:
+
+```bash
+P=xc7k325tffg676-1
+DB=$PWD/tools/openxc7/share/nextpnr/external/prjxray-db/kintex7
+yosys -p 'synth_xilinx -flatten -abc9 -arch xc7 -top top; write_json top.json' top.v
+nextpnr-xilinx --device $P -o xdc=top.xdc -o fasm=top.fasm --json top.json
+fasm2frames --part $P --db-root $DB top.fasm > top.frames
+xc7frames2bit --part_file $DB/$P/part.yaml --part_name $P --frm_file top.frames --output_file top.bit
+```
+
+For the i9+, use `P=xc7a50tfgg484-1` and `artix7` in place of `kintex7`
 
 The repo has no tests yet, so `uv run pytest` prints `no tests ran`
 

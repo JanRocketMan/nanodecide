@@ -17,6 +17,7 @@ The smallest complete accelerator for a decision model, from a PyTorch file to a
 
 - [Linux setup](guides/linux-setup.md): the FPGA toolchain on a Debian or Ubuntu machine, tested
 - [macOS setup](guides/macos-setup.md): the FPGA toolchain on a Mac with Apple Silicon
+- [macOS check](guides/macos-check.sh): `bash guides/macos-check.sh` checks the Mac toolchain and writes `mac-check.log`
 
 Each guide lists every use of `sudo` and every change outside the project folder. The tools go into `tools/`, which git ignores
 

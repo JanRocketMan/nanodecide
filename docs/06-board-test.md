@@ -6,7 +6,8 @@ This file tells you how to set up the toolchain, how to test each board at the s
 
 | Board | Chip | Role in nanoDecide | Toolchain |
 | --- | --- | --- | --- |
-| Kintex-7 325T core board, 2 GB DDR3 | XC7K325T | Main board. It runs the full model, it is the accelerator layer of the demo, and it drives the exhibit modules | openXC7: source build on the Linux server, or the binary package on Linux or the Mac |
+| Kintex-7 325T core board, 2 GB DDR3 | XC7K325T, package FFG676 or FFG900 | Main board. It runs the full model, it is the accelerator layer of the demo, and it drives the exhibit modules | openXC7: source build on the Linux server, or the binary package on Linux or the Mac |
+| Optional: Kintex-7 420T or 480T board, at least 4 GB DDR3 | XC7K420T or XC7K480T, package FFG901 or FFG1156 | The 4B run, about 2× faster than the 325T. Buy only with a schematic and a pin constraint file | openXC7 source build on the Linux server only |
 | Colorlight i9+ | XC7A50T (Artix-7) | Week-one learning board. It runs the tiny debug model on Day 5 and the streaming demo, with weights sent from the host over Ethernet | openXC7 binary package |
 
 ## Toolchain setup (before the flight)
@@ -20,9 +21,9 @@ The setup guides list each step, each use of `sudo` and each change outside the 
 
 ### Check before you leave
 
-- [ ] `yosys -V`, `nextpnr-xilinx --version` and `openFPGALoader --list-cables` (shows `ft2232` and `cmsisdap`) run on the Mac
+- [ ] `bash guides/macos-check.sh` passes on the Mac. It checks the tools, the cables and the chip IDs, and builds an i9+ and a Kintex-7 325T bitstream
 - [ ] The smoke test passes on the server
-- [ ] A Kintex-7 325T bitstream builds on the server
+- [ ] A Kintex-7 325T bitstream builds on the server (about 3 min the first time, with the chip database)
 - [ ] The laptop is charged, and you have the USB-C hub and the Ethernet adapter
 
 ## At the stall
@@ -33,16 +34,20 @@ Buy the FT2232H programmer and the cables first
 
 ### Expected values
 
-| Board | Chip marking | Programmer | Command | Model it must print | JTAG IDCODE (from memory) |
+| Board | Chip marking | Programmer | Command | Model it must print | JTAG IDCODE |
 | --- | --- | --- | --- | --- | --- |
-| Kintex-7 325T | XC7K325T | FT2232H on the JTAG header | `openFPGALoader -c ft2232 --detect` | xc7k325t | 0x3651093 |
+| Kintex-7 325T | XC7K325T-xFFG676 or -xFFG900 | FT2232H on the JTAG header | `openFPGALoader -c ft2232 --detect` | xc7k325t | 0x3651093 |
+| Kintex-7 420T | XC7K420T-xFFG901 or -xFFG1156 | FT2232H on the JTAG header | `openFPGALoader -c ft2232 --detect` | xc7k420t | 0x3752093 |
+| Kintex-7 480T | XC7K480T-xFFG901 or -xFFG1156 | FT2232H on the JTAG header | `openFPGALoader -c ft2232 --detect` | xc7k480t | 0x3751093 |
 | Colorlight i9+ | XC7A50T | USB-C on the extension board (DAPLink) | `openFPGALoader -c cmsisdap --detect` | xc7a50t | 0x362c093 |
 
-The IDCODE values are from memory. The first hex digit is the silicon revision and can differ. The model name that `openFPGALoader` prints is the quicker check
+The IDCODE values come from the chip table of openFPGALoader v1.2.0. The first hex digit is the silicon revision and can differ. The model name that `openFPGALoader` prints is the quicker check. The `x` in the chip marking is the speed grade
+
+The openXC7 database has the 325T only in the FFG676 and FFG900 packages. A 325T in another package, such as FBG676, has no database, so do not buy it
 
 ### Steps
 
-1. **Look at the board.** Read the chip marking. Count the DDR3 chips and read their part numbers: 2 GB on a 64-bit bus is usually four 4 Gb (512 MB) chips. Find the Ethernet jack, the JTAG header and the I/O headers
+1. **Look at the board.** Read the chip marking. Count the DDR3 chips and read their part numbers: 2 GB on a 64-bit bus is usually four 4 Gb (512 MB) chips, and 4 GB is eight 4 Gb chips or four 8 Gb chips. Find the Ethernet jack, the JTAG header and the I/O headers
 2. **Power it on.** Use the supply of the seller. Check with the multimeter that its voltage matches the label on the board. The power LED lights. If the FPGA gets too hot to touch within a minute, do not buy the board
 3. **Read the JTAG ID** with the command from the table. Add `-f` to also see the flash chip. openFPGALoader has no default cable for `colorlight-i9+`, so always pass `-c cmsisdap`
 
@@ -53,8 +58,8 @@ The IDCODE values are from memory. The first hex digit is the silicon revision a
 
 ### Checklist per board
 
-- [ ] The chip marking matches the table
-- [ ] The DDR3 chips add up to the expected size (Kintex-7: 2 GB)
+- [ ] The chip marking and the package match the table
+- [ ] The DDR3 chips add up to the expected size (325T: 2 GB, 420T or 480T: at least 4 GB)
 - [ ] The power LED lights, and the chip does not overheat
 - [ ] Kintex-7: the JTAG header is at 3.3 V
 - [ ] `openFPGALoader --detect` prints the expected model
@@ -67,7 +72,8 @@ The IDCODE values are from memory. The first hex digit is the silicon revision a
 
 1. **Blink an LED on each board**, with the pins from the constraint file of the seller
    - i9+, on the Mac: the openXC7 flow from the [distribution README](https://github.com/openXC7/distribution) for the part xc7a50tfgg484 with the speed grade from the chip marking, then `openFPGALoader -c cmsisdap top.bit`
-   - Kintex-7: build on the server, copy the bitstream to the Mac, and program it
+   - Kintex-7 325T: build on the server for the part `xc7k325tffg676-1` or `xc7k325tffg900-2`, whatever the speed grade on the chip. The database has only these two parts. Copy the bitstream to the Mac, then `openFPGALoader -c ft2232 top.bit`
+   - 420T or 480T: the same, on the server only, for the part from the chip marking, for example `xc7k480tffg901-2`. The Mac package cannot build these chips
 2. **Test the server.** Check that SSH works from the hotel network, and time one Kintex-7 build
 3. **If a board fails**, go back to the stall the next day with the receipt
 

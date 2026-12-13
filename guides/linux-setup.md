@@ -96,7 +96,7 @@ INSTALL_PREFIX="$PWD/../openxc7" ./toolchain-sources-builder.sh all
 
 The script builds with all CPU cores. To use fewer, set `JOBS`, for example `JOBS=16`
 
-The Kintex-7 device database needs a lot of memory. Use a machine with at least 16 GB of RAM (estimate)
+The Kintex-7 chip databases need a lot of memory. On the test server, the first build for the 420T or the 480T used up to 13.6 GB of RAM. Use a machine with at least 16 GB
 
 ## 4. Check the build
 
@@ -118,6 +118,8 @@ make
 This makes `blinky.bit`. The first build makes the 325T chip database. On the test server, the database and place and route took about 3 minutes
 
 Do not program this bitstream into your own board. It uses the pins of the QMTech board
+
+The database has the 325T only as `xc7k325tffg676-1` and `xc7k325tffg900-2`. Build for one of these two parts, whatever the speed grade on the chip. The 420T and the 480T are in the database in the FFG901 and FFG1156 packages, at all speed grades. On the test server, a blinky for `xc7k420tffg901-1` and for `xc7k480tffg901-1` each built in about 4.5 minutes, including the chip database
 
 ## 5. Install oss-cad-suite for simulation and programming
 
