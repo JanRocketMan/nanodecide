@@ -22,7 +22,7 @@ Only the steps in this table write outside the project folder or use `sudo`. All
 | Step | Writes to | `sudo` | Why |
 | --- | --- | --- | --- |
 | [2. Build packages](#2-install-the-build-packages-sudo) | `/usr` (apt) | Yes | Compilers, Boost, Eigen, Tcl and other libraries to compile yosys, nextpnr and prjxray |
-| [7. USB access](#7-usb-access-for-the-programmer-sudo) | `/etc/udev/rules.d/99-openfpgaloader.rules` | Yes | Lets a normal user open the FT2232H programmer and other FPGA USB devices |
+| [7. USB access](#7-usb-access-for-the-programmer-sudo) | `/etc/udev/rules.d/99-openfpgaloader.rules` | Yes | Lets a normal user open the FPGA programmers over USB |
 | [7. USB access](#7-usb-access-for-the-programmer-sudo) | `/etc/group` (your user joins `plugdev`) | Yes | The udev rules give the USB devices to the `plugdev` group |
 | [1. uv](#1-get-the-project-and-the-python-packages) | `~/.local/bin`, `~/.cache/uv` | No | Only if uv is not installed. The cache holds the downloaded Python packages |
 | [3. openXC7](#3-build-openxc7-into-tools) | `~/.cache/pip` | No | The installer runs `pip` in its own venv in `tools/openxc7/venv`, and pip caches the downloads |
@@ -143,7 +143,7 @@ export PATH="$PATH:$PWD/tools/oss-cad-suite/bin"
 - `export.sh` puts openXC7 first on `PATH`, so `make` uses the yosys that the installer built
 - Put oss-cad-suite last on `PATH`, after the project `.venv`. Do not `source` its `environment` script: then its own Python replaces the project Python, and cocotb fails with `Unexpected sys.executable value`
 
-Run the tests with `uv run pytest`. The repo has no tests yet, so it prints `no tests ran`
+Run the tests with `uv run pytest`. The model test in `tests/` needs no download
 
 ## 7. USB access for the programmer (sudo)
 
@@ -160,9 +160,12 @@ sudo usermod -a -G plugdev $USER
 Log out and in again, so that the group change applies. Then connect the programmer again and run:
 
 ```bash
-openFPGALoader -c ft2232 --detect
-openFPGALoader -c ft2232 top.bit
+openFPGALoader --scan-usb
+openFPGALoader -c <cable> --detect
+openFPGALoader -c <cable> top.bit
 ```
+
+`<cable>` is `ft2232` or `digilent_hs2` for an FTDI programmer (vendor ID 0403). [Board test](../docs/06-board-test.md) tells you how to find it
 
 ## Notes for Claude Code in its sandbox
 

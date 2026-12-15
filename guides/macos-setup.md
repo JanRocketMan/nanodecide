@@ -96,7 +96,7 @@ Check the tools. From the project folder:
 bash guides/macos-check.sh
 ```
 
-The script checks the tools, the cables `ft2232` and `cmsisdap`, and the chip IDs. Then it builds a bitstream for the Colorlight i9+ (`xc7a50tfgg484-1`) and for the Kintex-7 325T (`xc7k325tffg676-1`), with test pins. Do not program these bitstreams. The last line must be `Result: 0 failed`. The script writes `mac-check.log` in the project folder
+The script checks the tools, the cables `ft2232` and `digilent_hs2`, and the chip IDs. Then it builds a bitstream for the ACX750 (`xc7a35tfgg484-2`) and for the Kintex-7 325T (`xc7k325tffg676-1`), with test pins. Do not program these bitstreams. The last line must be `Result: 0 failed`. The script writes `mac-check.log` in the project folder
 
 To build by hand, use the flow of the [openXC7 distribution README](https://github.com/openXC7/distribution). For the Kintex-7 325T:
 
@@ -109,18 +109,21 @@ fasm2frames --part $P --db-root $DB top.fasm > top.frames
 xc7frames2bit --part_file $DB/$P/part.yaml --part_name $P --frm_file top.frames --output_file top.bit
 ```
 
-For the i9+, use `P=xc7a50tfgg484-1` and `artix7` in place of `kintex7`
+For the ACX750, use `P=xc7a35tfgg484-2` and `artix7` in place of `kintex7`
 
-The repo has no tests yet, so `uv run pytest` prints `no tests ran`
+`uv run pytest` runs the model test in `tests/`. It needs no download
 
 ## 5. Program a board
 
-Connect the FT2232H programmer, then:
+Connect the programmer of the board, then:
 
 ```bash
-openFPGALoader -c ft2232 --detect
-openFPGALoader -c ft2232 top.bit
+openFPGALoader --scan-usb
+openFPGALoader -c <cable> --detect
+openFPGALoader -c <cable> top.bit
 ```
+
+`<cable>` is `ft2232` or `digilent_hs2` for an FTDI programmer (vendor ID 0403). [Board test](../docs/06-board-test.md) tells you how to find it
 
 To program a bitstream that the Linux server built, copy it first:
 

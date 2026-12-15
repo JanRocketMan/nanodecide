@@ -14,7 +14,8 @@ Existing community work mostly stops at matrix multiplies or small MLPs. The ang
 
 - [Cloudflare Clef on Hugging Face](https://huggingface.co/Cloudflare/clef): the 27B decision model and its joint schema head code
 - [Clef in NVIDIA NeMo AutoModel](https://docs.nvidia.com/nemo/automodel/model-coverage/decision-models/cloudflare/clef): how to post-train the head on a frozen backbone, or with LoRA adapters
-- [mini-clef](https://huggingface.co/kgptalkie/mini-clef): a 0.8B text-only adaptation trained on a Mac. A candidate for the nanoDecide flagship model
+- [decider-0.8b](https://huggingface.co/Mapika/decider-0.8b): the nanoDecide 0.8B model. Qwen3.5-0.8B with a linear readout at an answer slot
+- [mini-clef](https://huggingface.co/kgptalkie/mini-clef): a 0.8B text-only adaptation of Clef trained on a Mac. Not used: its head has attention layers, and it is a short teaching run
 - [clef-vision-0.8b](https://huggingface.co/FluidInference/clef-vision-0.8b): Clef-flash distilled into a 0.8B backbone with the same API
 - [Clef on Tenstorrent](https://huggingface.co/tt-hous/clef): a port to non-GPU hardware, with notes on prefill caching and where the head runs
 - [pplx-decider (System One Models)](https://systemonemodels.org/models/pplx-decider/): Perplexity's Decider v1.3 (27B) and Flash v1.3 (4B), the end-goal model, with release history
@@ -26,7 +27,6 @@ Existing community work mostly stops at matrix multiplies or small MLPs. The ang
 - [openXC7 toolchain-installer](https://github.com/openXC7/toolchain-installer): the open toolchain for Xilinx 7-series FPGAs, with Kintex-7 support when built from source
 - [openXC7 distribution](https://github.com/openXC7/distribution): binary packages for Artix-7, Spartan-7 and Zynq-7000, including Apple Silicon
 - [openXC7 demo-projects](https://github.com/openXC7/demo-projects): demo projects for Series 7 boards, including Kintex-7
-- [Colorlight 5A-75B as an FPGA board (YosysHQ)](http://blog.yosyshq.com/p/colorlight-part-1/): background on Colorlight LED-controller boards as cheap FPGA dev boards
 
 ## Discrete-transistor builds
 

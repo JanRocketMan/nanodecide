@@ -10,15 +10,15 @@ Weights and activations use the OCP microscaling (MX) formats, where each block 
 
 ## The stack
 
-Eight parts, each checked against the one above it. None of them exist yet
+Eight parts, each checked against the one above it. Only `model.py` exists so far
 
 | Part | What it holds |
 | --- | --- |
-| `model.py` | Loads the ~0.8B distilled Clef (flagship) plus tiny same-architecture configs for debugging. Exports MXINT8 and MXFP8 weights |
+| `model.py` | Runs decider-0.8b in plain PyTorch: the Qwen3.5 trunk and the linear readout. A tiny random config of the same architecture checks it against transformers. Next: MXINT8 and MXFP8 weights |
 | `compile.py` | A six-instruction ISA (load weights, stream tokens, matmul, vector op, and so on). Emits one straight-line schedule per prompt length |
 | `sim.py` | Cycle-level simulator and roofline plot. The golden reference for the hardware |
 | `rtl/` | Weight-stationary systolic array, vector unit (requantize, RMSNorm, softmax, activation), Gated DeltaNet scan unit, scratchpad, sequencer, weight-streaming DMA. Tested with cocotb |
-| `fpga/` | Open-toolchain builds: openXC7 for the Kintex-7 (built from source) and the i9+. A host sends prompts, and weights on the i9+, over gigabit Ethernet |
+| `fpga/` | Open-toolchain builds: openXC7 for the Kintex-7 (built from source) and the ACX750. A host sends prompts over Ethernet |
 | `pcb/` | KiCad carrier board for the Kintex-7 core module: power, gigabit Ethernet, JTAG, and a socket for your Tiny Tapeout chip |
 | `modules/` | KiCad boards for the three discrete-transistor exhibit modules, generated from the same RTL through Yosys and a cell-to-transistor script |
 | `asic/` | The processing-element array as a Tiny Tapeout tile |

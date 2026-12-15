@@ -2,18 +2,24 @@
 
 ## Stepping stone: a 0.8B decision model
 
-nanoDecide targets a ~0.8B text-only distilled Clef, such as mini-clef or the text path of clef-vision-0.8b. Smaller models are only for debugging. The figures below are my estimates
+nanoDecide runs [decider-0.8b](https://huggingface.co/Mapika/decider-0.8b): Qwen3.5-0.8B-Base, fine-tuned for typed decisions on 1.47M examples, with a fitted temperature. `model.py` runs it in plain PyTorch. Smaller models are only for debugging
 
-- **About 0.6B weights do matmul work.** The token embedding is only a lookup, and the language-model head is not used because the joint schema head replaces it
-- **About 1.2 GFLOP per token**, so roughly 0.6 TFLOP for a 512-token prompt
-- **0.6-0.8 GB of weights at 8 bits**, half that at 4 bits. This is too big for on-chip RAM, so weights live in on-board DDR3 or stream in from the host
+The head is a linear readout, the same shape as the head of Decider Flash. The prompt ends in an answer slot, `Answer: (`, and the probabilities are a softmax over the embedding rows of the option letters A, B, C, ... at that slot. It is one small matrix-vector product, so it runs on-chip from the start
+
+We do not use mini-clef. Its head is a 16M-parameter joint schema head with attention layers, the head shape of Clef but not of Decider Flash, and mini-clef is a 16-minute teaching run on 800 examples
+
+The weight counts come from the checkpoint. The other figures are my estimates
+
+- **About 0.5B weights do matmul work.** The checkpoint holds 0.75B weights, but 0.25B of them are the token embedding, which is only a lookup. The readout uses only the rows of the option letters
+- **About 1 GFLOP per token**, so roughly 0.5 TFLOP for a 512-token prompt
+- **About 0.5 GB of matmul weights at 8 bits**, half that at 4 bits. This is too big for on-chip RAM, so weights live in on-board DDR3 or stream in from the host
 - **The dataflow:** hold the activations of the whole prompt on-chip and stream each weight past them exactly once per forward pass. This is the prefill thesis made physical
-- **Units needed:** the matmul array, the vector unit, a chunked-scan unit for the Gated DeltaNet layers, and softmax attention for the full-attention layers. The schema head runs on the host at first
+- **Units needed:** the matmul array, the vector unit, a chunked-scan unit for the 18 Gated DeltaNet layers, and softmax attention for the 6 full-attention layers. The readout uses the matmul array
 
 | Board | Role | Where weights live | Rough time per 512-token prompt |
 | --- | --- | --- | --- |
-| Kintex-7 325T, 2 GB DDR3 | Main board | On-board DDR3 | About 1-3 s |
-| Colorlight i9+ (Artix-7 50T) | Week-one learning board and streaming demo | Host, over gigabit Ethernet | About 15 s |
+| PuZhi PZ-K7325T (Kintex-7 325T) | Main board | On-board DDR3 | About 1-3 s |
+| Xiaomeige ACX750 (Artix-7 35T), 1 GB DDR3 | Week-one learning board | On-board DDR3 | About 20 s |
 
 The times assume every DSP is busy every cycle, so real runs will be slower. The workflow follows nanochat: tiny configurations of the same architecture for bit-exact debugging in seconds, and the full 0.8B model as the flagship run on the same hardware and compiler
 

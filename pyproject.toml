@@ -5,14 +5,31 @@ description = "The smallest complete accelerator for a decision model, from a Py
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "safetensors>=0.8.0",
+    "tokenizers>=0.23.3",
+    "torch>=2.14.1",
+]
 
 [dependency-groups]
 dev = [
     "cocotb>=2.1.0",
+    "debugpy>=1.8.22",
     "pytest>=9.2.0",
+    "pyyaml>=6.0.5",
+    "ruff>=0.17.7",
+    "transformers>=5.20.2",
+    "ty>=1.4.0",
 ]
 
 [tool.pytest.ini_options]
-# tools/ holds the toolchains, and their bundled Python test files are not ours
-norecursedirs = [".*", "tools"]
+# tools/ and weights/ hold toolchains and downloaded models: their Python files are not ours
+norecursedirs = [".*", "tools", "weights"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+extend-select = ["I"]
+ignore = ["F401"]

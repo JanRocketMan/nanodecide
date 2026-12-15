@@ -13,3 +13,6 @@ __pycache__/
 
 # Output of guides/macos-check.sh
 /mac-check.log
+
+# Model weights, downloaded with hf download
+/weights/
