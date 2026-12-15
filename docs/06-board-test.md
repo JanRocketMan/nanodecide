@@ -21,9 +21,9 @@ The setup guides list each step, each use of `sudo` and each change outside the 
 
 ### Check before the boards arrive
 
-- [ ] `bash guides/macos-check.sh` passes on the Mac. It checks the tools, the cables and the chip IDs, and builds an ACX750 and a Kintex-7 325T bitstream
-- [ ] The smoke test passes on the server
-- [ ] A Kintex-7 325T bitstream builds on the server (about 3 min the first time, with the chip database)
+- [x] `bash guides/macos-check.sh` passes on the Mac. It checks the tools, the cables and the chip IDs, and builds an ACX750 and a Kintex-7 325T bitstream
+- [x] The smoke test passes on the server
+- [x] A Kintex-7 325T bitstream builds on the server (about 3 min the first time, with the chip database)
 
 ## When a board arrives
 
@@ -36,7 +36,7 @@ These checks find a dead board, the wrong chip or missing memory in about 10 min
 | Kintex-7 325T | XC7K325T-xFFG676 or -xFFG900 | USB-JTAG on the board | `openFPGALoader --scan-usb`, then `--detect` with the cable it finds | xc7k325t | 0x3651093 |
 | Kintex-7 420T | XC7K420T-xFFG901 or -xFFG1156 | Depends on the board | `openFPGALoader -c <cable> --detect` | xc7k420t | 0x3752093 |
 | Kintex-7 480T | XC7K480T-xFFG901 or -xFFG1156 | Depends on the board | `openFPGALoader -c <cable> --detect` | xc7k480t | 0x3751093 |
-| ACX750 | XC7A35T-2FGG484 | Xilinx JTAG cable from the kit | `openFPGALoader --scan-usb`, then `--detect` with the cable it finds | xc7a35 | 0x362d093 |
+| ACX750 | XC7A35T-2FGG484 | JTAG-HS2 clone from the kit (FT232H, 0403:6014) | `openFPGALoader -c digilent_hs2 --detect` | xc7a35 | 0x362d093 |
 
 The IDCODE values come from the chip table of openFPGALoader v1.2.0. The first hex digit is the silicon revision and can differ. The model name that `openFPGALoader` prints is the quicker check. The `x` in the chip marking is the speed grade
 
@@ -45,7 +45,7 @@ The IDCODE values come from the chip table of openFPGALoader v1.2.0. The first h
 1. **Look at the board.** Read the chip marking. For the Kintex-7, the package selects the openXC7 part: `xc7k325tffg676-1` or `xc7k325tffg900-2`, whatever the speed grade on the chip. A 325T in another package, such as FBG676, has no database. Count the DDR3 chips and read their part numbers: 2 GB on a 64-bit bus is usually four 4 Gb (512 MB) chips, and 4 GB is eight 4 Gb chips or four 8 Gb chips
 2. **Power it on.** Read the input voltage on the board, and check the supply with the multimeter before you connect it. The power LED lights. If the FPGA gets too hot to touch within a minute, switch it off
 3. **Find the programmer.** Plug in the board or the JTAG cable alone and run `openFPGALoader --scan-usb`. An FTDI chip (vendor ID 0403) works with `-c ft2232` or `-c digilent_hs2`. If `openFPGALoader` cannot use the programmer, use Vivado Lab Edition for the load step only, or an FT2232H module (see [Components](05-components.md))
-4. **Read the JTAG ID** with the command from the table. Add `-f` to also see the flash chip
+4. **Read the JTAG ID** with the command from the table. To see the flash chip, add `-f --fpga-part <part>` without the speed grade, for example `--fpga-part xc7a35tfgg484`. This loads a helper bitstream into the FPGA but does not write the flash. Power-cycle the board before step 5
 5. **Run the factory demo.** Many boards ship with a demo in flash: LEDs blink, and the Ethernet or SFP link LED lights when you connect a cable
 6. **Get the documents.** Get the schematic and the pin constraint files (XDC) from the vendor example projects. Without them you cannot map the pins, and that blocks the first blink
 
@@ -86,5 +86,5 @@ The board test is step zero of the three-layer demo in [Architecture](03-archite
 
 - `model.py` runs decider-0.8b in PyTorch. The next code tasks are the MXINT8 golden reference, then one processing element in `rtl/` with cocotb tests
 - The toolchain is in `tools/`, which git ignores. See [Linux setup](../guides/linux-setup.md), with its notes for the Claude Code sandbox
-- The Mac programs the boards with `openFPGALoader`. The cable names for both programmers are not confirmed yet
+- The Mac programs the boards with `openFPGALoader`. The ACX750 cable is `digilent_hs2`. The cable name for the Kintex-7 is not confirmed yet
 - Each test result goes back into the docs as a measured number, per the "Measure it" rule in [Overview](01-overview.md)

@@ -12,7 +12,8 @@ These are the parts that nanoDecide uses. Each item has a short Chinese search t
 ### ACX750
 
 - **Peripherals:** HDMI out, RJ45 Ethernet, 2× SFP, PCIe edge connector, 8-digit 7-segment display, LEDs, keys, DIP switches, camera header, USB-C
-- **Programmer:** a separate Xilinx JTAG cable (Xilinx 下载器) in the kit. Its chip is not known (check). It is likely a Platform Cable USB clone
+- **Programmer:** a separate JTAG cable in the kit, a Digilent JTAG-HS2 clone with a USB-C port. It has an FT232H chip (USB ID 0403:6014) and works with `openFPGALoader -c digilent_hs2`. JTAG IDCODE of the FPGA: 0x362d093
+- **Configuration flash:** Macronix MX25L12833F, 128 Mb (16 MB)
 - **In the kit:** power supply, USB-C cable, HDMI cable, Ethernet cable, SFP DAC cable, 5 jumper wires
 - **Pin files:** the XDC constraint files of the vendor example projects
 
